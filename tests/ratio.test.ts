@@ -27,6 +27,10 @@ describe('ratio', () => {
     it('supports negative input values', () => {
       expect(ratio(-400, '4:3')).toBe(-300)
     })
+
+    it('supports a zero input value', () => {
+      expect(ratio(0, '4:3')).toBe(0)
+    })
   })
 
   describe('precision', () => {
@@ -42,8 +46,8 @@ describe('ratio', () => {
       expect(ratio(100, '3:2', 1, { precision: 0 })).toBe(67)
     })
 
-    it('supports zero as a precision value', () => {
-      expect(ratio(100, '3:2', 1, { precision: 0 })).toBe(67)
+    it('supports the maximum precision value', () => {
+      expect(ratio(1, '3:2', 1, { precision: 100 })).toBe(0.6666666666666666)
     })
   })
 
@@ -62,12 +66,16 @@ describe('ratio', () => {
     it.each(['0:3', '4:0', '-4:3', '4:-3'])(
       'rejects non-positive ratio components: %s',
       (definition) => {
-        expect(() => ratio(400, definition)).toThrow()
+        expect(() => ratio(400, definition)).toThrow(RangeError)
       },
     )
 
     it('rejects ratio components that exceed the finite number range', () => {
       expect(() => ratio(400, `${'9'.repeat(400)}:3`)).toThrow(RangeError)
+    })
+
+    it('rejects a non-string ratio definition', () => {
+      expect(() => ratio(400, 42 as unknown as string)).toThrow(TypeError)
     })
 
     it('rejects an invalid direction', () => {
@@ -77,9 +85,25 @@ describe('ratio', () => {
     it.each([-1, 1.5, 101, NaN, Infinity])('rejects invalid precision: %s', (precision) => {
       expect(() => ratio(400, '4:3', 1, { precision })).toThrow(RangeError)
     })
+
+    it('rejects null options', () => {
+      expect(() => ratio(400, '4:3', 1, null as never)).toThrow(TypeError)
+    })
+
+    it('rejects array options', () => {
+      expect(() => ratio(400, '4:3', 1, [] as never)).toThrow(TypeError)
+    })
   })
 
   describe('result validation', () => {
+    it('supports finite results for large values', () => {
+      expect(ratio(1e300, '1:1')).toBe(1e300)
+    })
+
+    it('rounds very small values at the configured precision', () => {
+      expect(ratio(1e-300, '1:1')).toBe(0)
+    })
+
     it('rejects a result outside the finite number range', () => {
       expect(() => ratio(Number.MAX_VALUE, '1:2')).toThrow(RangeError)
     })

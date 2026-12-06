@@ -24,7 +24,6 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     coverage: {
       include: ['src/**/*.ts'],
-      exclude: ['src/index.ts'],
     },
   },
   fmt: {

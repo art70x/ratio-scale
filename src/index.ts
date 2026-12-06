@@ -17,10 +17,10 @@ export interface RatioOptions {
  * @param options - Optional calculation settings, including decimal precision.
  * @returns The calculated value rounded to the requested precision.
  *
- * @throws {TypeError} If the value is not finite, the ratio format is invalid,
- * or the direction is not `1` or `-1`.
- * @throws {RangeError} If a ratio component is not positive, the precision is
- * outside the range `0`–`100`, or the result is not finite.
+ * @throws {TypeError} If the value is not finite, the ratio definition is not
+ * a string in the expected format, the direction is invalid, or options is not an object.
+ * @throws {RangeError} If a ratio component is not positive and finite, the precision
+ * is outside the range `0`–`100`, or the result is not finite.
  *
  * @example
  * ratio(400, "4:3"); // 300
@@ -44,7 +44,11 @@ export function ratio(
     throw new TypeError('Value must be a finite number.')
   }
 
-  const match = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(definition)
+  if (typeof definition !== 'string') {
+    throw new TypeError('Ratio definition must be a string in a:b format.')
+  }
+
+  const match = /^(-?\d+(?:\.\d+)?):(-?\d+(?:\.\d+)?)$/.exec(definition)
 
   if (!match) {
     throw new TypeError(`Invalid ratio: "${definition}". Expected a:b.`)
@@ -63,6 +67,10 @@ export function ratio(
 
   if (direction !== 1 && direction !== -1) {
     throw new TypeError('Direction must be 1 or -1.')
+  }
+
+  if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+    throw new TypeError('Options must be an object.')
   }
 
   const precision = options.precision ?? 2

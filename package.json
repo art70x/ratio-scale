@@ -1,6 +1,6 @@
 {
   "name": "ratio-scale",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A lightweight TypeScript utility for calculating values from ratios.",
   "homepage": "https://github.com/art70x/ratio-scale#readme",
   "bugs": {
@@ -17,6 +17,10 @@
   ],
   "type": "module",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -40,9 +44,5 @@
       "version": "12.18.0",
       "onFail": "download"
     }
-  },
-  "exports": {
-    ".": "./dist/index.js",
-    "./package.json": "./package.json"
   }
 }

@@ -20,7 +20,7 @@ import { ratio } from 'ratio-scale'
 ratio(400, '4:3') // 300
 ```
 
-The input value represents the first part of the ratio. The function calculates the corresponding second value.
+The input value represents the first part of the ratio. The function calculates the corresponding second value. Ratio components must be positive decimal numbers written without spaces or exponent notation.
 
 ### Default ratio
 
@@ -96,10 +96,17 @@ The function checks the following inputs:
 - `definition` must use the `"a:b"` format.
 - Both ratio components must be positive, finite numbers.
 - `direction` must be `1` or `-1`.
+- `options` must be an object.
 - `precision` must be an integer between 0 and 100.
 - The calculated result must be finite.
 
-Invalid inputs throw a `TypeError` or `RangeError`.
+Invalid inputs throw a `TypeError` or `RangeError`. The `value` may be positive, negative, or zero, provided it is finite.
+
+## Numeric behavior and limitations
+
+RatioScale uses JavaScript's built-in `number` type and `Number.prototype.toFixed()` for rounding. As a result, calculations follow IEEE 754 floating-point behavior: some decimal fractions cannot be represented exactly, and very small results may round to `0` at the selected precision. Precision is limited to integers from `0` through `100`. This package does not provide arbitrary-precision arithmetic.
+
+Ratio strings use the strict `a:b` form. For example, `4:3` and `2.5:1` are accepted. Spaces, a leading plus sign, exponent notation, and additional separators are not accepted. A negative component is parsed as a numeric component and rejected with a `RangeError`, because both components must be greater than zero.
 
 ## Development
 
