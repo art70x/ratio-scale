@@ -16,4 +16,3 @@
 ### Documentation and package metadata
 
 - Document the accepted ratio-string syntax and JavaScript floating-point limitations.
-- Add the MIT license file.
